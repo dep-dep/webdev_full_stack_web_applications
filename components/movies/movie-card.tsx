@@ -5,14 +5,19 @@
  * Description: Displays one movie from the catalogue as a card.
  * Inputs: the movie to show, whether the current user is an admin, and callbacks for
  * the Edit button and for when the movie has been deleted.
- * Processing: shows the title, the release year, and each actor as a small badge.
+ * Processing: shows a Movie or TV show tag, the title, the release year ("First aired"
+ * for TV shows), and each actor as a small badge.
  * Admins also get Edit and Delete buttons; viewers only see the movie's details. The
  * database blocks non-admins from changing movies too, so hiding the buttons is for a
  * cleaner interface, not the only line of defence.
  * Output: a card with the movie's title, year and actors, plus admin controls if allowed.
+ * Modified by Harderick (2026-12-01): added a Movie / TV show tag (TV shows say "First aired"
+ * instead of "Released"), and every card reserves space for a two-line title and two
+ * rows of actor badges so cards look identical whether they share a row with a taller
+ * card or are shown on their own.
  */
 
-import { Pencil } from "lucide-react";
+import { Film, Pencil, Tv } from "lucide-react";
 
 import { DeleteMovieButton } from "@/components/movies/delete-movie-button";
 import { Badge } from "@/components/ui/badge";
@@ -35,12 +40,24 @@ type MovieCardProps = {
 };
 
 export function MovieCard({ movie, isAdmin, onEdit, onDeleted }: MovieCardProps) {
+  const isTvShow = movie.media_type === "tv_show";
+
+  // Every card reserves room for a two-line title (min-h-[2lh]) and two rows of actor
+  // badges, so cards look the same whether they share a row with a taller card or
+  // stand alone (e.g. when only TV shows are listed). Longer content still grows.
+
   return (
     <Card className="flex w-full flex-col">
       {/* Title and year */}
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg leading-snug">{movie.title}</CardTitle>
-        <CardDescription>Released {movie.release_year}</CardDescription>
+        <Badge variant="outline" className="mb-1 self-start gap-1 font-normal">
+          {isTvShow ? <Tv size={12} aria-hidden="true" /> : <Film size={12} aria-hidden="true" />}
+          {isTvShow ? "TV show" : "Movie"}
+        </Badge>
+        <CardTitle className="min-h-[2lh] text-lg leading-snug">{movie.title}</CardTitle>
+        <CardDescription>
+          {isTvShow ? "First aired" : "Released"} {movie.release_year}
+        </CardDescription>
       </CardHeader>
 
       {/* Actors */}
@@ -48,7 +65,10 @@ export function MovieCard({ movie, isAdmin, onEdit, onDeleted }: MovieCardProps)
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Starring
         </p>
-        <ul className="flex flex-wrap gap-1.5" aria-label={`Actors in ${movie.title}`}>
+        <ul
+          className="flex min-h-[3.125rem] flex-wrap content-start gap-1.5"
+          aria-label={`Actors in ${movie.title}`}
+        >
           {movie.actors.map((actorName) => (
             <li key={actorName}>
               <Badge variant="secondary" className="font-normal">

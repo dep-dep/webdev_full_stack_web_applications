@@ -5,13 +5,17 @@
  * Description: The interactive movie catalogue: the grid of movie cards plus the
  * add and edit forms, shown on the movies page.
  * Inputs: the list of movies loaded on the server, and whether the current user is an admin.
- * Processing: useState tracks whether the "Add a movie" form is open, which movie (if
- * any) is being edited, and a short success notice. Only one form is open at a time.
+ * Processing: useState tracks whether the "Add" form is open, which movie (if any) is
+ * being edited, a short success notice, and the type filter (All, Movies or TV shows),
+ * which hides entries of the other type. Only one form is open at a time.
  * The movie being edited is replaced in the grid by its edit form. After a save or
  * delete, the server action refreshes the page so `movies` arrives updated, and a
  * notice such as 'Added "Inception".' is shown for a few seconds (cleared by useEffect).
- * Output: a count of movies, an Add movie button for admins, the add/edit form when
- * open, and a responsive grid of movie cards (or a friendly message if there are none).
+ * Output: the type filter with a count for each type, an Add title button for admins,
+ * the add/edit form when open, and a responsive grid of cards (or a friendly message if
+ * there are none).
+ * Modified by Harderick (2026-12-01): added the All / Movies / TV shows filter
+ * with a count for each, and renamed the admin button to "Add title".
  */
 
 "use client";
@@ -22,7 +26,7 @@ import { useEffect, useState } from "react";
 import { MovieCard } from "@/components/movies/movie-card";
 import { MovieForm } from "@/components/movies/movie-form";
 import { Button } from "@/components/ui/button";
-import type { Movie } from "@/lib/types";
+import type { MediaType, Movie } from "@/lib/types";
 
 type MovieListProps = {
   movies: Movie[];
@@ -31,6 +35,15 @@ type MovieListProps = {
 
 const NOTICE_DURATION_MS = 4000;
 
+/** The type filter above the grid: everything, only movies, or only TV shows. */
+type TypeFilter = "all" | MediaType;
+
+const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "movie", label: "Movies" },
+  { value: "tv_show", label: "TV shows" },
+];
+
 export function MovieList({ movies, isAdmin }: MovieListProps) {
   // -------------------------------------------------------------------------
   // State
@@ -38,6 +51,16 @@ export function MovieList({ movies, isAdmin }: MovieListProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [editingMovieId, setEditingMovieId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+
+  // Which entries to show, and how many of each type there are (for the filter buttons)
+  const visibleMovies =
+    typeFilter === "all" ? movies : movies.filter((movie) => movie.media_type === typeFilter);
+  const countByFilter: Record<TypeFilter, number> = {
+    all: movies.length,
+    movie: movies.filter((movie) => movie.media_type === "movie").length,
+    tv_show: movies.filter((movie) => movie.media_type === "tv_show").length,
+  };
 
   // Hide the success notice after a few seconds
   useEffect(() => {
@@ -74,15 +97,30 @@ export function MovieList({ movies, isAdmin }: MovieListProps) {
   // -------------------------------------------------------------------------
   return (
     <section className="flex flex-col gap-6" aria-label="Movie catalogue">
-      {/* Toolbar: movie count and Add button.
+      {/* Toolbar: type filter, count and Add button.
           (Teammates 2 and 3: the search and sort/filter controls go here.) */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
-          {movies.length} {movies.length === 1 ? "movie" : "movies"} in the catalogue
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <div role="group" aria-label="Show" className="flex gap-1 rounded-lg border p-1">
+            {TYPE_FILTERS.map((filter) => (
+              <Button
+                key={filter.value}
+                size="sm"
+                variant={typeFilter === filter.value ? "default" : "ghost"}
+                aria-pressed={typeFilter === filter.value}
+                onClick={() => setTypeFilter(filter.value)}
+              >
+                {filter.label} ({countByFilter[filter.value]})
+              </Button>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            Showing {visibleMovies.length} of {movies.length}
+          </p>
+        </div>
         {isAdmin && !isAdding && (
           <Button onClick={handleStartAdding}>
-            <Plus size={16} /> Add movie
+            <Plus size={16} /> Add title
           </Button>
         )}
       </div>
@@ -103,18 +141,26 @@ export function MovieList({ movies, isAdmin }: MovieListProps) {
         <MovieForm onDone={handleFinished} onCancel={() => handleFinished()} />
       )}
 
-      {/* Empty catalogue */}
-      {movies.length === 0 && (
+      {/* Empty catalogue, or nothing of the chosen type */}
+      {movies.length === 0 ? (
         <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
           {isAdmin
-            ? "No movies yet. Use \"Add movie\" to add the first one."
-            : "No movies in the catalogue yet. Check back soon."}
+            ? "Nothing in the catalogue yet. Use \"Add title\" to add the first movie or TV show."
+            : "No movies or TV shows in the catalogue yet. Check back soon."}
         </div>
+      ) : (
+        visibleMovies.length === 0 && (
+          <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+            {typeFilter === "tv_show"
+              ? "No TV shows in the catalogue yet."
+              : "No movies in the catalogue yet."}
+          </div>
+        )
       )}
 
       {/* Movie grid (the movie being edited is swapped for its form) */}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {movies.map((movie) =>
+        {visibleMovies.map((movie) =>
           isAdmin && editingMovieId === movie.id ? (
             <li key={movie.id} className="col-span-full">
               <MovieForm

@@ -4,7 +4,7 @@
  * Date: 2026-12-01
  * Description: Creates the database for the IMR movie portal: a "profiles" table that
  * gives every user a role (admin or viewer) and a "movies" table that stores each
- * movie's title, list of actors and release year.
+ * movie's or TV show's title, list of actors, release year and type (movie or tv_show).
  * Inputs: run once in the Supabase dashboard (SQL Editor > New query > paste > Run).
  * It is safe to run again; every statement checks whether the object already exists.
  * Processing: tables are created with CHECK constraints, a trigger cleans and validates
@@ -12,6 +12,10 @@
  * sign-up, and Row Level Security (RLS) policies decide who may read or change data.
  * Output: any signed-in user can read movies, only admins can add, edit or delete them,
  * and nobody can change their own role from the app (roles are set in the dashboard).
+ * Modified by Harderick (2026-12-01): added the media_type column (movie or tv_show) so the catalogue
+ * can hold TV shows (existing rows default to movie), and the
+ * movies_unique_title_year_type index so the same title (ignoring capitals), year and
+ * type can never be added twice, even if the app's own duplicate check is bypassed.
  */
 
 -- ===========================================================================
@@ -89,6 +93,23 @@ create table if not exists public.movies (
   created_at   timestamptz not null default now(),
   created_by   uuid references auth.users (id) on delete set null
 );
+
+-- The catalogue holds TV shows as well as movies. Added with "if not exists" so that
+-- running this file again on an existing database adds the column; every existing
+-- row becomes a movie. For TV shows, release_year is the year the show first aired.
+alter table public.movies
+  add column if not exists media_type text not null default 'movie'
+  constraint movies_media_type_valid check (media_type in ('movie', 'tv_show'));
+
+-- No duplicates: the same title (ignoring capital letters), year and type can only be
+-- in the catalogue once. A movie and a TV show may still share a name (e.g. Fargo).
+-- The app checks this too, but this index makes it impossible even if the app is
+-- bypassed or two admins save at the same moment. If this line fails, the table
+-- already has duplicates; find them with:
+--   select lower(title), release_year, media_type, count(*) from public.movies
+--   group by 1, 2, 3 having count(*) > 1;
+create unique index if not exists movies_unique_title_year_type
+  on public.movies (lower(title), release_year, media_type);
 
 -- Clean and validate every movie before it is inserted or updated.
 -- This runs before the CHECK constraints, so they see the cleaned values.
