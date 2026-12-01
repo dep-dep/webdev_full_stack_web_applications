@@ -1,58 +1,97 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
+/**
+ * File: app/page.tsx
+ * Author: Isaac
+ * Date: 2026-12-01
+ * Description: The IMR home page, the first thing visitors see at the site's root URL.
+ * Inputs: none; the page does not read the session or the database, so Next.js can
+ * prerender it once and serve it instantly to everyone.
+ * Processing: renders a hero section that introduces the company with links to the
+ * movie catalogue and the sign-in page, followed by three cards that explain what the
+ * portal does and how admin and viewer accounts differ.
+ * Output: a static landing page between the shared navbar and footer.
+ */
+
+import { Film, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 
-export default function Home() {
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+// ---------------------------------------------------------------------------
+// Feature cards content
+// ---------------------------------------------------------------------------
+
+const FEATURES = [
+  {
+    icon: Film,
+    title: "One catalogue",
+    description:
+      "Every IMR movie in one list, with its title, cast and release year.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Admins keep it current",
+    description:
+      "Admin accounts can add, edit and delete movies. Every change is checked before it is saved.",
+  },
+  {
+    icon: Search,
+    title: "Viewers browse freely",
+    description:
+      "Any signed-in account can browse the full catalogue, without the risk of changing it by accident.",
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
+
+export default function HomePage() {
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-5 py-16 md:py-24">
+      {/* Hero */}
+      <section className="flex flex-col items-center gap-6 text-center">
+        <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
+          Internet Movies Rental Company
+        </p>
+        <h1 className="max-w-2xl text-4xl font-bold tracking-tight md:text-5xl">
+          Our movie catalogue, managed in one place
+        </h1>
+        <p className="max-w-xl text-lg text-muted-foreground">
+          Browse every movie IMR rents out. Staff with admin access keep the
+          catalogue up to date.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button asChild size="lg">
+            <Link href="/movies">Browse movies</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/auth/login">Sign in</Link>
+          </Button>
         </div>
+      </section>
 
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
-          </p>
-          <ThemeSwitcher />
-        </footer>
-      </div>
-    </main>
+      {/* Feature cards */}
+      <section className="grid gap-4 md:grid-cols-3">
+        {FEATURES.map((feature) => (
+          <Card key={feature.title}>
+            <CardHeader>
+              <feature.icon
+                className="mb-2 text-muted-foreground"
+                size={24}
+                aria-hidden="true"
+              />
+              <CardTitle className="text-lg">{feature.title}</CardTitle>
+              <CardDescription>{feature.description}</CardDescription>
+            </CardHeader>
+          </Card>
+        ))}
+      </section>
+    </div>
   );
 }
