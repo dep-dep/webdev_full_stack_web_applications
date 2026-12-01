@@ -39,5 +39,7 @@ export type UserRole = "admin" | "viewer";
 /** One row of the "profiles" table, linked one-to-one with a Supabase auth user. */
 export type Profile = {
   id: string; // same uuid as auth.users.id
+  email: string | null; // copied from auth.users when the profile is created
   role: UserRole;
+  created_at: string; // ISO timestamp set by the database
 };
