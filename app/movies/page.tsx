@@ -12,17 +12,18 @@
  * loading skeleton, as Next.js requires when cacheComponents is enabled. Logged-out
  * visitors are sent to the login page, and a database failure shows an error message
  * instead of crashing the page.
- * Output: the page heading followed by the interactive MovieList (cards and forms).
+ * Output: the page heading followed by SearchableMovies (a search bar above the interactive
+ * MovieList cards and forms).
  */
 
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { MovieList } from "@/components/movies/movie-list";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Movie } from "@/lib/types";
+import { SearchableMovies } from "@/components/movies/searchable-movies";
 
 export const metadata: Metadata = {
   title: "Movies",
@@ -77,7 +78,7 @@ async function MovieCatalogue() {
   }
 
   return (
-    <MovieList
+    <SearchableMovies
       movies={(movies ?? []) as Movie[]}
       isAdmin={currentUser.role === "admin"}
     />
