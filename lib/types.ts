@@ -9,25 +9,38 @@
  * Processing: TypeScript checks at build time that the data we read from and write to
  * the database has the right shape, so mistakes such as a misspelled field or a year
  * stored as text are caught before the app runs.
- * Output: the Movie, MovieInput, UserRole and Profile types, which other files import.
+ * Output: the MediaType, Movie, MovieInput, UserRole and Profile types and the
+ * MEDIA_TYPES list, which other files import.
+ * Modified by Harderick (2026-12-01): added the MediaType type, the MEDIA_TYPES list
+ * and the media_type field on Movie/MovieInput for TV show support.
  */
 
 // ---------------------------------------------------------------------------
 // Movies
 // ---------------------------------------------------------------------------
 
-/** One row of the "movies" table, as returned by Supabase. */
+/** What kind of title a catalogue entry is. */
+export type MediaType = "movie" | "tv_show";
+
+/** Every media type, in display order, with the label shown to users. */
+export const MEDIA_TYPES: { value: MediaType; label: string }[] = [
+  { value: "movie", label: "Movie" },
+  { value: "tv_show", label: "TV show" },
+];
+
+/** One row of the "movies" table (a movie or a TV show), as returned by Supabase. */
 export type Movie = {
   id: string; // uuid primary key
   title: string;
   actors: string[]; // at least one actor name
-  release_year: number; // whole number, 1888 to current year + 5
+  release_year: number; // whole number, 1888 to current year + 5 (first aired, for TV shows)
+  media_type: MediaType;
   created_at: string; // ISO timestamp set by the database
   created_by: string | null; // uuid of the admin who added the movie
 };
 
 /** The fields a user types into the add/edit form, before the database adds id and timestamps. */
-export type MovieInput = Pick<Movie, "title" | "actors" | "release_year">;
+export type MovieInput = Pick<Movie, "title" | "actors" | "release_year" | "media_type">;
 
 // ---------------------------------------------------------------------------
 // Users and roles

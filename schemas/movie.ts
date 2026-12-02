@@ -6,14 +6,17 @@
  * add/edit form (in the browser) and the server actions (on the server), so both
  * always apply exactly the same rules.
  * Inputs: the raw values typed into the movie form: a title, a list of actor names,
- * and a release year (still a string, exactly as typed).
+ * the type (movie or tv_show), and a release year (still a string, exactly as typed).
  * Processing: movieSchema.safeParse() trims the title and each actor name, removes
- * blank and duplicate actors (ignoring capital letters), and checks that the release
- * year is a whole 4-digit number between 1888 (the first film) and five years from now.
+ * blank and duplicate actors (ignoring capital letters), checks the type is either
+ * "movie" or "tv_show", and checks that the release year is a whole 4-digit number
+ * between 1888 (the first film) and five years from now.
  * validateMovie() then turns Zod's list of issues into one message per form field.
  * Output: either { ok: true, data } with clean values ready to save, or
  * { ok: false, errors } with one message per invalid field. The database applies the
  * same rules again as a final safety net (see supabase/schema.sql).
+ * Modified by Harderick (2026-12-01): added the mediaType field (movie or tv_show)
+ * to the schema and validateMovie() output for TV show support.
  */
 
 import { z } from "zod";
@@ -91,6 +94,11 @@ export const movieSchema = z.object({
         }),
     ),
 
+  // Type: a movie or a TV show (the form's radio buttons send one of these values)
+  mediaType: z.enum(["movie", "tv_show"], {
+    error: "Choose whether this is a movie or a TV show.",
+  }),
+
   // Release year: typed as text, so check it is a 4-digit number before converting.
   // The pattern rejects text ("abc"), decimals ("20.5"), negatives and "1e3".
   releaseYear: z
@@ -157,6 +165,7 @@ export function validateMovie(values: MovieFormValues): MovieValidationResult {
       title: result.data.title,
       actors: result.data.actors,
       release_year: result.data.releaseYear,
+      media_type: result.data.mediaType,
     },
   };
 }

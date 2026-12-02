@@ -3,8 +3,8 @@
  * Author: Isaac
  * Date: 2026-12-01
  * Description: The movies list page (/movies), the main page required by the assignment.
- * It lists every movie with its title, actors and release year, and lets admins add,
- * edit and delete movies.
+ * It lists every movie and TV show with its title, actors, release year and type, and
+ * lets admins add, edit and delete them.
  * Inputs: the signed-in user (from the session cookie) and the rows of the Supabase
  * "movies" table.
  * Processing: the page heading renders instantly. The catalogue section reads the
@@ -13,6 +13,8 @@
  * visitors are sent to the login page, and a database failure shows an error message
  * instead of crashing the page.
  * Output: the page heading followed by the interactive MovieList (cards and forms).
+ * Modified by Harderick (2026-12-01): loads each row's media_type and renamed the
+ * heading to "Movies & TV catalogue".
  */
 
 import type { Metadata } from "next";
@@ -36,9 +38,9 @@ export default function MoviesPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 py-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Movie catalogue</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Movies &amp; TV catalogue</h1>
         <p className="text-muted-foreground">
-          Every movie IMR rents out, with its cast and release year.
+          Every movie and TV show IMR rents out, with its cast and release year.
         </p>
       </header>
 
@@ -64,7 +66,7 @@ async function MovieCatalogue() {
   const supabase = await createClient();
   const { data: movies, error } = await supabase
     .from("movies")
-    .select("id, title, actors, release_year, created_at, created_by")
+    .select("id, title, actors, release_year, media_type, created_at, created_by")
     .order("title", { ascending: true });
 
   if (error) {

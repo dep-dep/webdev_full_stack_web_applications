@@ -8,6 +8,7 @@
  * Processing: each link compares its own path with the current path. Home only matches
  * "/" exactly, while Movies also matches any page under "/movies".
  * Output: a row of links where the active one is bold and full-colour and the rest are muted.
+ * Modified by Harderick (2026-12-01): renamed the Movies link to "Movies & TV".
  */
 
 "use client";
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils";
 // The pages shown in the navbar, in display order
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/movies", label: "Movies" },
+  { href: "/movies", label: "Movies & TV" },
 ];
 
 export function NavLinks() {
