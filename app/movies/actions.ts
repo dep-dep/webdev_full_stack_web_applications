@@ -5,13 +5,17 @@
  * Description: Server actions that add, edit and delete movies in the Supabase database.
  * They run only on the server and are called by the movie form and the delete button.
  * Inputs: form data from the movie form (title, one "actors" entry per actor, release
- * year, and the movie id when editing) or a movie id for deletion.
+ * year, type (movie or tv_show), and the movie id when editing) or a movie id for deletion.
  * Processing: every action first checks that the user is signed in and is an admin,
  * because server actions can be called directly and must not rely on hidden buttons.
  * Input is validated with the same Zod schema as the form, duplicate movies (same title and
  * year) are rejected, the database is updated, and the page is refreshed. Database
  * errors are turned into plain-English messages instead of crashing the page.
  * Output: a MovieFormState ({ status, message, fieldErrors }) that the form displays.
+ * Modified by Harderick (2026-12-01): the form's mediaType is now read and saved, the duplicate
+ * check only compares entries of the same type, and if the database's unique index
+ * refuses a save (error 23505, e.g. two admins adding the same title at once) the form
+ * shows the same "already in the catalogue" message under Title.
  */
 
 "use server";
@@ -20,7 +24,7 @@ import { refresh } from "next/cache";
 
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { MovieInput } from "@/lib/types";
+import type { MediaType, MovieInput } from "@/lib/types";
 import { validateMovie, type MovieFormState } from "@/schemas/movie";
 
 // ---------------------------------------------------------------------------
@@ -54,6 +58,7 @@ function readMovieForm(formData: FormData) {
     title: String(formData.get("title") ?? ""),
     actors: formData.getAll("actors").map((value) => String(value)),
     releaseYear: String(formData.get("releaseYear") ?? ""),
+    mediaType: String(formData.get("mediaType") ?? "") as MediaType,
   };
 }
 
@@ -73,7 +78,8 @@ function describeDatabaseError(error: { code?: string; message: string }): strin
 }
 
 /**
- * True if another movie already has the same title (ignoring capital letters) and year.
+ * True if another entry of the same type already has the same title (ignoring capital
+ * letters) and year, so a movie and a TV show may share a name.
  * When editing, the movie being edited is ignored so it doesn't count as its own duplicate.
  */
 async function isDuplicateMovie(movie: MovieInput, ignoreMovieId?: string) {
@@ -81,7 +87,8 @@ async function isDuplicateMovie(movie: MovieInput, ignoreMovieId?: string) {
   const { data: sameYearMovies } = await supabase
     .from("movies")
     .select("id, title")
-    .eq("release_year", movie.release_year);
+    .eq("release_year", movie.release_year)
+    .eq("media_type", movie.media_type);
 
   return (sameYearMovies ?? []).some(
     (existing) =>
@@ -89,6 +96,20 @@ async function isDuplicateMovie(movie: MovieInput, ignoreMovieId?: string) {
       existing.title.toLowerCase() === movie.title.toLowerCase(),
   );
 }
+
+/** The error shown under the Title field when the movie or TV show already exists. */
+function duplicateMovieState(movie: MovieInput): MovieFormState {
+  const typeLabel = movie.media_type === "tv_show" ? "TV show" : "movie";
+  return {
+    status: "error",
+    fieldErrors: {
+      title: `The ${typeLabel} "${movie.title}" (${movie.release_year}) is already in the catalogue.`,
+    },
+  };
+}
+
+/** Postgres error code for a unique_violation (the movies_unique_title_year_type index). */
+const UNIQUE_VIOLATION = "23505";
 
 // ---------------------------------------------------------------------------
 // addMovie
@@ -114,17 +135,16 @@ export async function addMovie(
   const movie = validation.data;
 
   if (await isDuplicateMovie(movie)) {
-    return {
-      status: "error",
-      fieldErrors: {
-        title: `"${movie.title}" (${movie.release_year}) is already in the catalogue.`,
-      },
-    };
+    return duplicateMovieState(movie);
   }
 
-  // 3. Save
+  // 3. Save. The database's unique index also refuses duplicates, which catches two
+  // admins adding the same title at the same moment.
   const supabase = await createClient();
   const { error } = await supabase.from("movies").insert(movie);
+  if (error?.code === UNIQUE_VIOLATION) {
+    return duplicateMovieState(movie);
+  }
   if (error) {
     return { status: "error", message: describeDatabaseError(error) };
   }
@@ -163,12 +183,7 @@ export async function updateMovie(
   const movie = validation.data;
 
   if (await isDuplicateMovie(movie, movieId)) {
-    return {
-      status: "error",
-      fieldErrors: {
-        title: `"${movie.title}" (${movie.release_year}) is already in the catalogue.`,
-      },
-    };
+    return duplicateMovieState(movie);
   }
 
   // 3. Save. ".select()" returns the changed rows, so an empty result means the movie
@@ -179,6 +194,9 @@ export async function updateMovie(
     .update(movie)
     .eq("id", movieId)
     .select("id");
+  if (error?.code === UNIQUE_VIOLATION) {
+    return duplicateMovieState(movie);
+  }
   if (error) {
     return { status: "error", message: describeDatabaseError(error) };
   }
