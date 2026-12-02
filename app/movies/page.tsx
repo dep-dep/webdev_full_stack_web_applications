@@ -21,10 +21,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { MovieList } from "@/components/movies/movie-list";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Movie } from "@/lib/types";
+import { SearchableMovies } from "@/components/movies/searchable-movies";
 
 export const metadata: Metadata = {
   title: "Movies",
@@ -79,7 +79,7 @@ async function MovieCatalogue() {
   }
 
   return (
-    <MovieList
+    <SearchableMovies
       movies={(movies ?? []) as Movie[]}
       isAdmin={currentUser.role === "admin"}
     />
