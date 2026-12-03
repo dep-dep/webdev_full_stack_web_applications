@@ -7,7 +7,8 @@
  * a list instead of typing every detail by hand.
  * Inputs: GET /api/omdb?q=<title text>  -> up to 10 matching titles (search)
  *         GET /api/omdb?id=<IMDb id>    -> one title's full details (after picking one)
- * The OMDb key comes from OMDB_API_KEY in .env and never reaches the browser.
+ * The OMDb key comes from OMDB_API_KEY in .env.local (and in Vercel's environment
+ * variables for the live site) and never reaches the browser.
  * Processing: only signed-in admins may call it (it is used by an admin-only form).
  * Search results are limited to movies and TV series (episodes and games are dropped),
  * and each one is checked against our catalogue so titles already added are flagged.

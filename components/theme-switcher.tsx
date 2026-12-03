@@ -1,3 +1,18 @@
+/**
+ * File: components/theme-switcher.tsx
+ * Author: Supabase Next.js starter kit (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The light / dark / system theme menu in the navbar.
+ * Inputs: the user's choice from the dropdown menu, and the current theme from next-
+ * themes.
+ * Processing: useEffect waits until the component is running in the browser before
+ * showing the menu, because the saved theme is only known there (this avoids a flash of
+ * the wrong icon). Choosing an option calls setTheme(), which next-themes saves for the
+ * next visit.
+ * Output: an icon button (sun, moon or laptop) that opens a menu of the three theme
+ * options.
+ */
+
 "use client";
 
 import { Button } from "@/components/ui/button";

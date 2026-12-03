@@ -4,7 +4,7 @@
  * Date: 2026-12-01
  * Description: Builds a larger catalogue by looking up real movie and TV show details
  * on the OMDb API (omdbapi.com) and writing them to supabase/seed-omdb.sql.
- * Inputs: OMDB_API_KEY in .env (free key from https://www.omdbapi.com/apikey.aspx),
+ * Inputs: OMDB_API_KEY in .env.local or .env (free key from https://www.omdbapi.com/apikey.aspx),
  * the MOVIES and TV_SHOWS lists below, and optionally extra entries on the command line:
  * "Title|Year" for a movie or "Title|Year|tv" for a TV show.
  * Run with: npm run seed:omdb   (or: npm run seed:omdb -- "Heat|1995" "Dexter|2006|tv")
@@ -197,7 +197,7 @@ where not exists (
 async function main() {
   const apiKey = process.env.OMDB_API_KEY;
   if (!apiKey) {
-    console.error("Missing OMDB_API_KEY. Add it to .env (get a free key at https://www.omdbapi.com/apikey.aspx).");
+    console.error("Missing OMDB_API_KEY. Add it to .env.local (get a free key at https://www.omdbapi.com/apikey.aspx).");
     process.exit(1);
   }
 

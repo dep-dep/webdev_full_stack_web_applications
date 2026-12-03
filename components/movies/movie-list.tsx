@@ -16,6 +16,9 @@
  * there are none).
  * Modified by Harderick (2026-12-01): added the All / Movies / TV shows filter
  * with a count for each, and renamed the admin button to "Add title".
+ * Modified by Isaac (2026-12-02): accepts the search text and the full catalogue size
+ * from SearchableMovies, so a search with no matches shows a "no matches" message here
+ * instead of hiding the whole list (which also hid the Add button and open forms).
  */
 
 "use client";
@@ -29,8 +32,10 @@ import { Button } from "@/components/ui/button";
 import type { MediaType, Movie } from "@/lib/types";
 
 type MovieListProps = {
-  movies: Movie[];
+  movies: Movie[]; // the movies to show (already narrowed by any search)
   isAdmin: boolean;
+  searchQuery?: string; // the current search text, used for the "no matches" message
+  totalCount?: number; // size of the whole catalogue, for "Showing X of Y"
 };
 
 const NOTICE_DURATION_MS = 4000;
@@ -44,7 +49,12 @@ const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
   { value: "tv_show", label: "TV shows" },
 ];
 
-export function MovieList({ movies, isAdmin }: MovieListProps) {
+export function MovieList({
+  movies,
+  isAdmin,
+  searchQuery = "",
+  totalCount,
+}: MovieListProps) {
   // -------------------------------------------------------------------------
   // State
   // -------------------------------------------------------------------------
@@ -61,6 +71,12 @@ export function MovieList({ movies, isAdmin }: MovieListProps) {
     movie: movies.filter((movie) => movie.media_type === "movie").length,
     tv_show: movies.filter((movie) => movie.media_type === "tv_show").length,
   };
+
+  const trimmedSearch = searchQuery.trim();
+  const isSearching = trimmedSearch !== "";
+  const catalogueSize = totalCount ?? movies.length;
+  const typeFilterLabel =
+    typeFilter === "tv_show" ? "TV shows" : typeFilter === "movie" ? "movies" : "movies or TV shows";
 
   // Hide the success notice after a few seconds
   useEffect(() => {
@@ -97,8 +113,7 @@ export function MovieList({ movies, isAdmin }: MovieListProps) {
   // -------------------------------------------------------------------------
   return (
     <section className="flex flex-col gap-6" aria-label="Movie catalogue">
-      {/* Toolbar: type filter, count and Add button.
-          (Teammates 2 and 3: the search and sort/filter controls go here.) */}
+      {/* Toolbar: type filter, count and Add button */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
           <div role="group" aria-label="Show" className="flex gap-1 rounded-lg border p-1">
@@ -115,7 +130,7 @@ export function MovieList({ movies, isAdmin }: MovieListProps) {
             ))}
           </div>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            Showing {visibleMovies.length} of {movies.length}
+            Showing {visibleMovies.length} of {catalogueSize}
           </p>
         </div>
         {isAdmin && !isAdding && (
@@ -141,8 +156,12 @@ export function MovieList({ movies, isAdmin }: MovieListProps) {
         <MovieForm onDone={handleFinished} onCancel={() => handleFinished()} />
       )}
 
-      {/* Empty catalogue, or nothing of the chosen type */}
-      {movies.length === 0 ? (
+      {/* Empty states: no search matches, empty catalogue, or nothing of the chosen type */}
+      {isSearching && visibleMovies.length === 0 ? (
+        <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+          No {typeFilterLabel} match &ldquo;{trimmedSearch}&rdquo;.
+        </div>
+      ) : movies.length === 0 ? (
         <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
           {isAdmin
             ? "Nothing in the catalogue yet. Use \"Add title\" to add the first movie or TV show."

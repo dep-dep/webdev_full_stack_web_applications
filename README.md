@@ -1,110 +1,129 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# IMR Movie Portal
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+A full-stack web portal for the **Internet Movies Rental Company (IMR)** to manage its catalogue of movies and TV shows. Built for CPRG 306 (Web Development 2) at SAIT.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+**Live site:** https://webdevfullstackwebapplications.vercel.app
 
 ## Features
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+- **Movies & TV catalogue** listing each title's name, actors, release year and type
+- **Add, edit and delete**, for admin accounts only
+- **Two kinds of account.** Admins can change the catalogue. Viewers can browse it but not change it
+- **Search** by title, actor or year, plus an **All / Movies / TV shows** filter
+- **OMDb suggestions:** when adding a title, admins can pick from [OMDb](https://www.omdbapi.com/) results to fill in the actors, year and type automatically
+- **Data validation** in three places: in the browser, on the server, and in the database
+- Custom sticky navbar (shows the signed-in user and their role) and a site-wide footer
+- Light and dark themes, and a layout that works on phones and desktops
 
-## Demo
+## Team
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+| Member | Contributions |
+|---|---|
+| Isaac Jenkins | Project setup, database schema and security rules, navbar and layout, movies page with add/edit/delete, Zod validation |
+| Harderick Dhillon | Repository setup, OMDb API and title suggestions, TV show support, duplicate protection |
+| Jed Belayneh | Site footer |
+| Evgeny Kutepov | Catalogue search |
 
-## Deploy to Vercel
+## Tech stack
 
-Vercel deployment will guide you through creating a Supabase account and project.
+- [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions) with TypeScript
+- [Supabase](https://supabase.com): Postgres database, authentication, and Row Level Security
+- [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) components
+- [Zod](https://zod.dev) for validation
+- Deployed on [Vercel](https://vercel.com)
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+## How access works
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+| | Logged out | Viewer | Admin |
+|---|---|---|---|
+| Home page | ✅ | ✅ | ✅ |
+| Browse and search the catalogue | Redirected to login | ✅ | ✅ |
+| Add, edit, delete titles | | | ✅ |
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+Every new account starts as a **viewer**. Admin rights are given in the Supabase dashboard (see below), so nobody can make themselves an admin from the app. The rules are enforced three times:
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+1. The interface hides the admin buttons.
+2. Each server action checks the user's role.
+3. Supabase's Row Level Security policies refuse changes from non-admins.
 
-## Clone and run locally
+## Data validation
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+The same Zod schema (`schemas/movie.ts`) checks every title in the browser and again on the server. The database applies the same rules a third time (`supabase/schema.sql`).
 
-2. Create a Next.js app using the Supabase Starter template npx command
+| Field | Rules |
+|---|---|
+| Title | Required, 1–200 characters, extra spaces trimmed |
+| Actors | At least 1, at most 50, each name up to 100 characters. Blank and duplicate names (ignoring capitals) are removed |
+| Release year | A whole 4-digit year from 1888 (the first film) to 5 years from now |
+| Type | Movie or TV show |
+| Duplicates | The same title, year and type can't be added twice |
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+## Running it locally
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+**Requirements:** Node.js 20.9 or newer, and a Supabase project.
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+```bash
+git clone https://github.com/dep-dep/webdev_full_stack_web_applications.git
+cd webdev_full_stack_web_applications
+npm install
 ```
 
-> [!NOTE]
-> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+Copy `.env.example` to `.env.local` and fill in your values:
 
-Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+OMDB_API_KEY=your-omdb-api-key   # optional; without it the form simply shows no suggestions
+```
 
-5. You can now run the Next.js local development server:
+Never commit `.env.local`. Never use Supabase's secret (`sb_secret_`) key in this app.
 
-   ```bash
-   npm run dev
+Then start the development server and open http://localhost:3000:
+
+```bash
+npm run dev
+```
+
+## Setting up the database
+
+In the Supabase dashboard:
+
+1. **SQL Editor:** run `supabase/schema.sql` (tables, validation trigger, security rules), then `supabase/seed.sql` (sample movies and TV shows). Both files are safe to run more than once.
+2. **Authentication → Sign In / Providers → Email:** turn off **Confirm email** so new accounts can sign in straight away.
+3. **Authentication → URL Configuration:** set the Site URL to your deployed address and add `http://localhost:3000/**` to the Redirect URLs.
+4. Sign up in the app, then make your account an admin in the SQL Editor:
+
+   ```sql
+   update public.profiles set role = 'admin' where email = 'you@example.com';
    ```
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+## Scripts
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm run start` | Run the production build |
+| `npm run lint` | Check the code with ESLint |
+| `npm run seed:omdb` | Look up a larger list of real titles on OMDb and write `supabase/seed-omdb.sql` (needs `OMDB_API_KEY`) |
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+## Project structure
 
-## Feedback and issues
-
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
-
-## More Supabase examples
-
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+```
+app/
+  page.tsx              Home page
+  movies/page.tsx       Catalogue page (loads movies and the user's role)
+  movies/actions.ts     Server actions: addMovie, updateMovie, deleteMovie
+  api/omdb/route.ts     Admin-only OMDb search and lookup
+  auth/                 Login, sign-up, password reset
+components/
+  navbar.tsx, footer.tsx
+  movies/               Movie list, card, form, search, OMDb autocomplete
+  ui/                   shadcn/ui building blocks
+lib/
+  auth.ts               getCurrentUser(): who is signed in and their role
+  types.ts              Shared TypeScript types
+  supabase/             Supabase clients for the browser and the server
+schemas/movie.ts        Zod validation schema
+supabase/               SQL for the database schema and sample data
+```

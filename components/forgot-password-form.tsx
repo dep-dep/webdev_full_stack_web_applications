@@ -1,3 +1,16 @@
+/**
+ * File: components/forgot-password-form.tsx
+ * Author: Supabase Next.js starter kit (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The form that sends a password-reset email.
+ * Inputs: the email address the user types.
+ * Processing: on submit, useState tracks the loading, error and success states while
+ * Supabase's resetPasswordForEmail() sends an email whose link leads to /auth/update-
+ * password. Any error from Supabase is shown under the form.
+ * Output: the email form, then a "Check Your Email" message once the email has been
+ * sent.
+ */
+
 "use client";
 
 import { cn } from "@/lib/utils";

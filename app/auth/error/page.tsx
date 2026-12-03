@@ -1,3 +1,16 @@
+/**
+ * File: app/auth/error/page.tsx
+ * Author: Supabase Next.js starter kit (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The page shown when a sign-in or email-confirmation step fails.
+ * Inputs: the error message passed in the URL as ?error=..., usually by /auth/confirm.
+ * Processing: the message is read from the search parameters inside a <Suspense>
+ * boundary (search parameters are request data, so Next.js streams them in). If no
+ * message was given, a generic one is shown instead.
+ * Output: a card titled "Sorry, something went wrong." with the error text, between the
+ * shared navbar and footer.
+ */
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Suspense } from "react";
 

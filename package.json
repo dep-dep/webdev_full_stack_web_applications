@@ -5,7 +5,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "seed:omdb": "node --env-file=.env scripts/omdb-seed.mjs"
+    "seed:omdb": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/omdb-seed.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.1",

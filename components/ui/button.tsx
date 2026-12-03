@@ -1,3 +1,16 @@
+/**
+ * File: components/ui/button.tsx
+ * Author: shadcn/ui generated component (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The shared Button component used for every button in the portal.
+ * Inputs: a variant (default, destructive, outline, secondary, ghost or link), a size,
+ * the asChild flag, and normal button props.
+ * Processing: class-variance-authority picks the Tailwind classes for the variant and
+ * size. With asChild, Radix's Slot passes those styles to the child element instead (for
+ * example a Next.js <Link>), so links can look like buttons.
+ * Output: a styled <button>, or the styled child element when asChild is set.
+ */
+
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
