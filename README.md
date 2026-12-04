@@ -54,7 +54,7 @@ The same Zod schema (`schemas/movie.ts`) checks every title in the browser and a
 |---|---|
 | Title | Required, 1–200 characters, extra spaces trimmed |
 | Actors | At least 1, at most 50, each name up to 100 characters. Blank and duplicate names (ignoring capitals) are removed |
-| Release year | A whole 4-digit year from 1888 (the first film) to 5 years from now |
+| Release year | A whole 4-digit year from 1888 (the first film) to 5 years from now (to account for upcoming releases) |
 | Type | Movie or TV show |
 | Duplicates | The same title, year and type can't be added twice |
 
