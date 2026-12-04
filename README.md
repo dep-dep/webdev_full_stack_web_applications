@@ -2,7 +2,7 @@
 
 A full-stack web portal for the **Internet Movies Rental Company (IMR)** to manage its catalogue of movies and TV shows. Built for CPRG 306 (Web Development 2) at SAIT.
 
-**Live site:** https://webdevfullstackwebapplications.vercel.app
+**Live site:** [https://webdevfullstackwebapplications.vercel.app](https://webdevfullstackwebapplications-h9faekatf-dep20.vercel.app/)
 
 ## Demo account
 
