@@ -1,3 +1,16 @@
+/**
+ * File: components/ui/input.tsx
+ * Author: shadcn/ui generated component (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The shared text input used by the movie form, search bar and auth forms.
+ * Inputs: normal <input> props such as value, onChange, type and placeholder, plus
+ * optional class names.
+ * Processing: it applies the project's border, focus ring and disabled styles, and cn()
+ * merges in any extra classes. The ref is forwarded so parent components can focus the
+ * input.
+ * Output: a styled <input> element.
+ */
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";

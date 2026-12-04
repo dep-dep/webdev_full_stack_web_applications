@@ -1,3 +1,16 @@
+/**
+ * File: components/login-form.tsx
+ * Author: Supabase Next.js starter kit (header comment added by Isaac); redirect changed by Isaac
+ * Date: 2026-12-02
+ * Description: The sign-in form used on the /auth/login page.
+ * Inputs: the email and password the user types.
+ * Processing: on submit, the password is checked with Supabase's signInWithPassword()
+ * while useState tracks the loading and error states. On success the user is sent to
+ * /movies and router.refresh() re-renders the navbar so it shows their email and role.
+ * Output: the login form with links to sign up and to reset a forgotten password, plus
+ * an error message if the sign-in fails.
+ */
+
 "use client";
 
 import { cn } from "@/lib/utils";

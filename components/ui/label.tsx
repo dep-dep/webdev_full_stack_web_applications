@@ -1,3 +1,15 @@
+/**
+ * File: components/ui/label.tsx
+ * Author: shadcn/ui generated component (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The shared form label, built on Radix UI's Label.
+ * Inputs: the label text as children, htmlFor (or an id for groups), and optional class
+ * names.
+ * Processing: Radix links the label to its field so clicking the label focuses the
+ * field, and the label dims automatically when its field is disabled.
+ * Output: a styled <label> element.
+ */
+
 "use client";
 
 import * as React from "react";

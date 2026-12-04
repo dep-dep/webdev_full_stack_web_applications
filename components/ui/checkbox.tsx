@@ -1,3 +1,16 @@
+/**
+ * File: components/ui/checkbox.tsx
+ * Author: shadcn/ui generated component (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: An accessible checkbox built on Radix UI (included with the starter kit
+ * for future forms).
+ * Inputs: the normal Radix checkbox props, such as checked and onCheckedChange, plus
+ * optional class names.
+ * Processing: Radix handles keyboard use, focus and screen-reader labels, while Tailwind
+ * classes style the box and show a check icon when it is ticked.
+ * Output: a styled, accessible checkbox.
+ */
+
 "use client";
 
 import * as React from "react";

@@ -1,3 +1,17 @@
+/**
+ * File: lib/supabase/proxy.ts
+ * Author: Supabase Next.js starter kit (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The session check that runs before every page request (called from the
+ * root proxy.ts).
+ * Inputs: the incoming request and its cookies.
+ * Processing: a Supabase server client reads the session from the cookies and refreshes
+ * it if needed (getClaims), writing any updated cookies onto the response. Visitors who
+ * are not signed in are redirected to /auth/login, except on the home page and the /auth
+ * pages.
+ * Output: the response with refreshed session cookies, or a redirect to the login page.
+ */
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";

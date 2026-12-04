@@ -1,3 +1,15 @@
+/**
+ * File: components/ui/card.tsx
+ * Author: shadcn/ui generated component (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The Card building blocks (Card, CardHeader, CardTitle, CardDescription,
+ * CardContent, CardFooter) used for movie cards, home page features and the auth forms.
+ * Inputs: children and optional class names for each part.
+ * Processing: each part is a <div> with consistent padding, borders and text styles, and
+ * cn() merges in any extra classes. The parts are meant to be nested inside a Card.
+ * Output: a bordered, rounded panel made of the chosen parts.
+ */
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";

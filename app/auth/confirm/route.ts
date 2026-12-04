@@ -1,3 +1,18 @@
+/**
+ * File: app/auth/confirm/route.ts
+ * Author: Supabase Next.js starter kit (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: Route handler that finishes email-based sign-in steps, such as confirming
+ * a new account or opening a password-reset link.
+ * Inputs: a GET request from the link in a Supabase email, with token_hash, type, and an
+ * optional next path in the query string.
+ * Processing: the one-time token is sent to Supabase with verifyOtp(). If Supabase
+ * accepts it, the user's session cookie is set; if the token is missing, expired or
+ * invalid, the error message is passed along instead.
+ * Output: a redirect to the next path (the home page by default) on success, or to
+ * /auth/error with the reason on failure.
+ */
+
 import { createClient } from "@/lib/supabase/server";
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";

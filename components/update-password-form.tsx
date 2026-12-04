@@ -1,3 +1,16 @@
+/**
+ * File: components/update-password-form.tsx
+ * Author: Supabase Next.js starter kit (header comment added by Isaac); redirect changed by Isaac
+ * Date: 2026-12-02
+ * Description: The form for choosing a new password after following a reset email.
+ * Inputs: the new password the user types.
+ * Processing: on submit, Supabase's updateUser() saves the new password while useState
+ * tracks the loading and error states. On success the user is sent to /movies and the
+ * navbar is refreshed.
+ * Output: the new-password form, then a redirect to /movies, or an error message if the
+ * change fails.
+ */
+
 "use client";
 
 import { cn } from "@/lib/utils";

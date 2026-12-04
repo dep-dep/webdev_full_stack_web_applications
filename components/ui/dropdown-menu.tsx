@@ -1,3 +1,17 @@
+/**
+ * File: components/ui/dropdown-menu.tsx
+ * Author: shadcn/ui generated component (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: Dropdown menu building blocks built on Radix UI, used by the theme
+ * switcher in the navbar.
+ * Inputs: the Radix menu props for each part (trigger, content, items, radio groups,
+ * separators and so on) and optional class names.
+ * Processing: Radix handles opening and closing, keyboard navigation and focus, and
+ * positions the menu next to its trigger. Each exported part wraps a Radix part with the
+ * project's Tailwind styles.
+ * Output: a styled, accessible dropdown menu made of the parts used.
+ */
+
 "use client";
 
 import * as React from "react";

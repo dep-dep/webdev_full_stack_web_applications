@@ -1,3 +1,16 @@
+/**
+ * File: components/sign-up-form.tsx
+ * Author: Supabase Next.js starter kit (header comment added by Isaac); redirect changed by Isaac
+ * Date: 2026-12-02
+ * Description: The account-creation form used on the /auth/sign-up page.
+ * Inputs: the email, password and repeated password the user types.
+ * Processing: on submit, the two passwords must match before Supabase's signUp() creates
+ * the account; useState tracks the loading and error states. The confirmation email (if
+ * enabled) links back to /movies.
+ * Output: the sign-up form, then a redirect to /auth/sign-up-success, or an error
+ * message such as "Passwords do not match".
+ */
+
 "use client";
 
 import { cn } from "@/lib/utils";

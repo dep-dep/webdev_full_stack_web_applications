@@ -1,3 +1,16 @@
+/**
+ * File: components/ui/badge.tsx
+ * Author: shadcn/ui generated component (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: A small rounded label, used for the role badge in the navbar, the
+ * Movie/TV tag, and actor names on movie cards.
+ * Inputs: a variant (default, secondary, destructive or outline), optional extra class
+ * names, and the label text as children.
+ * Processing: class-variance-authority picks the Tailwind classes for the chosen
+ * variant, and cn() merges them with any extra classes so later classes win.
+ * Output: a styled <div> containing the label.
+ */
+
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 

@@ -1,3 +1,16 @@
+/**
+ * File: app/auth/sign-up-success/page.tsx
+ * Author: Supabase Next.js starter kit (header comment added by Isaac)
+ * Date: 2026-12-02
+ * Description: The page shown right after someone creates an account.
+ * Inputs: none; users are sent here by the sign-up form after Supabase accepts the new
+ * account.
+ * Processing: it shows a fixed thank-you message that asks the user to confirm their
+ * email before signing in. That step only applies when "Confirm email" is turned on in
+ * Supabase; with it off, the new account can sign in straight away.
+ * Output: a card that tells the user their sign-up worked and what to do next.
+ */
+
 import {
   Card,
   CardContent,
