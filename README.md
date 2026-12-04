@@ -4,6 +4,14 @@ A full-stack web portal for the **Internet Movies Rental Company (IMR)** to mana
 
 **Live site:** https://webdevfullstackwebapplications.vercel.app
 
+## Demo account
+
+| Email | Password | Role |
+|---|---|---|
+| `demo.viewer@example.com` | `WebdevTest123` | Viewer: browse and search the catalogue |
+
+This login is shared and public, so it can't add, edit or delete anything. An admin demo login is not published here because this repository is public; ask the team for it.
+
 ## Features
 
 - **Movies & TV catalogue** listing each title's name, actors, release year and type
