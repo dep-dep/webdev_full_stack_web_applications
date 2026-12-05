@@ -5,10 +5,12 @@
  * Description: The form for choosing a new password after following a reset email.
  * Inputs: the new password the user types.
  * Processing: on submit, Supabase's updateUser() saves the new password while useState
- * tracks the loading and error states. On success the user is sent to /movies and the
- * navbar is refreshed.
+ * tracks the loading and error states. On success the browser does a full page load of
+ * /movies, which also re-renders the navbar with the signed-in user.
  * Output: the new-password form, then a redirect to /movies, or an error message if the
  * change fails.
+ * Modified by Isaac (2026-12-04): full page load instead of router.push() +
+ * router.refresh(), which could leave the user stuck on this page (see login-form.tsx).
  */
 
 "use client";
@@ -25,7 +27,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function UpdatePasswordForm({
@@ -35,7 +36,6 @@ export function UpdatePasswordForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleForgotPassword = async (
     e: React.SubmitEvent<HTMLFormElement>,
@@ -48,12 +48,10 @@ export function UpdatePasswordForm({
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
-      router.push("/movies");
-      router.refresh();
+      // Password saved: load /movies from scratch (button stays disabled meanwhile)
+      window.location.assign("/movies");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
       setIsLoading(false);
     }
   };
