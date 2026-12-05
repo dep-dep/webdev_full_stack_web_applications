@@ -4,32 +4,31 @@
  * Date: 2026-12-01
  * Description: The navbar's Logout button.
  * Inputs: a click from the signed-in user.
- * Processing: signs the user out of Supabase in the browser, sends them to the login
- * page, then refreshes the server-rendered parts of the page. The refresh matters
- * because the navbar lives in the root layout, which Next.js does not re-render on
- * normal navigation, so without it the old email and role would stay on screen.
+ * Processing: signs the user out of Supabase in the browser, then does a full page load
+ * of the login page. A full load matters because the navbar lives in the root layout,
+ * which Next.js does not re-render on normal client-side navigation, so the old email
+ * and role would otherwise stay on screen.
  * Output: the user is signed out and the navbar shows Sign in / Sign up again.
+ * Modified by Isaac (2026-12-04): full page load instead of router.push() +
+ * router.refresh(), which could cancel each other (see login-form.tsx).
  */
 
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
 export function LogoutButton() {
-  const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Sign out, go to the login page, and refresh the navbar
+  // Sign out, then load the login page from scratch so the navbar updates
   const handleLogout = async () => {
     setIsLoggingOut(true);
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/auth/login");
-    router.refresh();
+    window.location.assign("/auth/login");
   };
 
   return (

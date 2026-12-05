@@ -7,8 +7,13 @@
  * Processing: on submit, the two passwords must match before Supabase's signUp() creates
  * the account; useState tracks the loading and error states. The confirmation email (if
  * enabled) links back to /movies.
- * Output: the sign-up form, then a redirect to /auth/sign-up-success, or an error
- * message such as "Passwords do not match".
+ * If Supabase signs the new user in straight away (email confirmation turned off), the
+ * browser does a full page load of /movies so the navbar shows the new account;
+ * otherwise the user is sent to /auth/sign-up-success to check their email.
+ * Output: the movies page or the "check your email" page, or an error message such as
+ * "Passwords do not match".
+ * Modified by Isaac (2026-12-04): handles the signed-in-immediately case, which used
+ * to show "check your email" to a user who was already signed in.
  */
 
 "use client";
@@ -53,7 +58,7 @@ export function SignUpForm({
     }
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -61,10 +66,18 @@ export function SignUpForm({
         },
       });
       if (error) throw error;
+
+      if (data.session) {
+        // Email confirmation is off, so the user is already signed in
+        window.location.assign("/movies");
+        return;
+      }
+
+      // Email confirmation is on: ask the user to check their inbox
       router.push("/auth/sign-up-success");
+      setIsLoading(false);
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
       setIsLoading(false);
     }
   };

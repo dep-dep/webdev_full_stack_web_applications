@@ -8,8 +8,11 @@
  * Processing: a Supabase server client reads the session from the cookies and refreshes
  * it if needed (getClaims), writing any updated cookies onto the response. Visitors who
  * are not signed in are redirected to /auth/login, except on the home page and the /auth
- * pages.
- * Output: the response with refreshed session cookies, or a redirect to the login page.
+ * pages. Visitors who are already signed in and open the login or sign-up page are sent
+ * to /movies instead, since those forms are of no use to them.
+ * Output: the response with refreshed session cookies, or a redirect to the login page
+ * or the movies page.
+ * Modified by Isaac (2026-12-04): added the redirect for signed-in users.
  */
 
 import { createServerClient } from "@supabase/ssr";
@@ -71,6 +74,20 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
+  }
+
+  // Already signed in: skip the login and sign-up forms and go to the catalogue
+  const signedOutOnlyPaths = ["/auth/login", "/auth/sign-up"];
+  if (user && signedOutOnlyPaths.includes(request.nextUrl.pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/movies";
+    url.search = "";
+    const redirectResponse = NextResponse.redirect(url);
+    // Keep any refreshed session cookies (see the note below)
+    supabaseResponse.cookies.getAll().forEach((cookie) =>
+      redirectResponse.cookies.set(cookie),
+    );
+    return redirectResponse;
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.

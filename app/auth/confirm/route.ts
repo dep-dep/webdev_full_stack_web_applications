@@ -11,6 +11,9 @@
  * invalid, the error message is passed along instead.
  * Output: a redirect to the next path (the home page by default) on success, or to
  * /auth/error with the reason on failure.
+ * Modified by Isaac (2026-12-04): the next path must be a path on this site (starting
+ * with a single "/"), so a crafted email link cannot send users to another website, and
+ * the error message is URL-encoded before it is added to the error page's address.
  */
 
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +25,13 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const next = searchParams.get("next") ?? "/";
+  // Only allow paths on this site ("/movies"), never "//evil.com" or "https://..."
+  const requestedNext = searchParams.get("next") ?? "/";
+  const isSafePath =
+    requestedNext.startsWith("/") &&
+    !requestedNext.startsWith("//") &&
+    !requestedNext.startsWith("/\\");
+  const next = isSafePath ? requestedNext : "/";
 
   if (token_hash && type) {
     const supabase = await createClient();
@@ -36,10 +45,10 @@ export async function GET(request: NextRequest) {
       redirect(next);
     } else {
       // redirect the user to an error page with some instructions
-      redirect(`/auth/error?error=${error?.message}`);
+      redirect(`/auth/error?error=${encodeURIComponent(error.message)}`);
     }
   }
 
   // redirect the user to an error page with some instructions
-  redirect(`/auth/error?error=No token hash or type`);
+  redirect(`/auth/error?error=${encodeURIComponent("No token hash or type")}`);
 }

@@ -5,10 +5,15 @@
  * Description: The sign-in form used on the /auth/login page.
  * Inputs: the email and password the user types.
  * Processing: on submit, the password is checked with Supabase's signInWithPassword()
- * while useState tracks the loading and error states. On success the user is sent to
- * /movies and router.refresh() re-renders the navbar so it shows their email and role.
+ * while useState tracks the loading and error states. On success the browser does a
+ * full page load of /movies, so the proxy sees the new session cookie and the navbar
+ * (in the root layout) is rendered again with the user's email and role.
  * Output: the login form with links to sign up and to reset a forgotten password, plus
  * an error message if the sign-in fails.
+ * Modified by Isaac (2026-12-04): replaced router.push() + router.refresh() with a full
+ * page load. Calling refresh() straight after push() could cancel the navigation, and the
+ * router could reuse a copy of /movies prefetched while logged out (a redirect back to
+ * the login page), leaving a signed-in user stuck on /auth/login.
  */
 
 "use client";
@@ -26,7 +31,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function LoginForm({
@@ -37,7 +41,6 @@ export function LoginForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleLogin = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -51,12 +54,11 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
-      router.push("/movies");
-      router.refresh();
+      // Signed in: load /movies from scratch so the server sees the new session cookie
+      // (keep the button disabled while the browser navigates away)
+      window.location.assign("/movies");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
-    } finally {
       setIsLoading(false);
     }
   };
